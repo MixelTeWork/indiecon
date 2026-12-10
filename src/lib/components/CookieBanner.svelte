@@ -1,6 +1,7 @@
 <script>
 	import { resolve } from "$app/paths";
 	import { onMount } from "svelte";
+	import { enableMetrica } from "$lib/utils/analytics";
 
 	let showBanner = $state(false);
 
@@ -12,12 +13,6 @@
 			enableMetrica();
 		}
 	});
-
-	function enableMetrica() {
-		if (typeof window !== "undefined" && "initYM" in window && typeof window.initYM == "function") {
-			window.initYM();
-		}
-	}
 
 	function acceptCookies() {
 		localStorage.setItem("cookie-consent", "accepted");

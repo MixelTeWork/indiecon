@@ -1,51 +1,82 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
+	import { page } from "$app/state";
+	import logoDark from "$lib/assets/underparty/hero/logo-dark.webp";
+	import logoLight from "$lib/assets/underparty/hero/logo-light.webp";
 	import { theme } from "$lib/utils/ThemeManager.svelte";
-	import logo from "$lib/assets/logo.svg";
-	// import { showImgsAlt } from "$lib/utils/showImgsAlt";
-
-	// $effect(() => {
-	// 	const i = setInterval(showImgsAlt, 200);
-	// 	return () => clearInterval(i);
-	// });
 
 	let open = $state(false);
+	let menuButton: HTMLButtonElement | undefined = $state();
 
 	const navItems = [
-		{ name: "Информация", href: resolve("/info") },
-		{ name: "Билеты", href: resolve("/tickets") },
-		{ name: "Прошедшее", href: resolve("/past_festivals") },
-		{ name: "О нас", href: resolve("/about") },
-		{ name: "Голосование", href: resolve("/quest") },
-	];
+		{ name: "Информация", route: "/info" },
+		{ name: "Билеты", route: "/tickets" },
+		{ name: "Прошедшее", route: "/past_festivals" },
+		{ name: "О нас", route: "/about" },
+		{ name: "Голосование", route: "/quest" },
+		{ name: "Наборы", route: "/applications" },
+	] as const;
+
+	function onKeydown(event: KeyboardEvent) {
+		if (!open || event.key !== "Escape") return;
+		open = false;
+		menuButton?.focus();
+	}
 </script>
 
-<header class={{ open }}>
-	<a class="logo" href={resolve("/")} onclick={() => (open = false)}>
-		<img src={logo} alt="Индикон" />
-	</a>
+<svelte:window onkeydown={onKeydown} />
 
-	<nav>
-		{#each navItems as { name, href } (href)}
-			<a {href} class="nav-item" onclick={() => (open = false)}>{name}</a>
-		{/each}
-	</nav>
+<header>
+	<div class="page-width header-layout" class:open>
+		<a
+			class="home"
+			href={resolve("/")}
+			aria-label="Главная"
+			aria-current={page.route.id === "/(index)" ? "page" : undefined}
+			onclick={() => (open = false)}
+		>
+			<img class="dark-hide" src={logoLight} width="108" height="53" alt="" />
+			<img class="light-hide" src={logoDark} width="108" height="53" alt="" />
+		</a>
 
-	<div class="right-block">
-		<button class="theme-toggle" onclick={theme.toggle} aria-label="Переключение темы">
-			{@render sun()}
-			{@render moon()}
-		</button>
-		<button class="menu-toggle lg-hide" onclick={() => (open = !open)} aria-label="Открыть меню">
-			<span></span>
-			<span></span>
-			<span></span>
-		</button>
+		<nav id="site-navigation" aria-label="Разделы сайта">
+			{#each navItems as { name, route } (route)}
+				<a href={resolve(route)} aria-current={page.route.id === route ? "page" : undefined} onclick={() => (open = false)}>
+					{name}
+				</a>
+			{/each}
+		</nav>
+
+		<div class="controls">
+			<button
+				class="theme-toggle"
+				type="button"
+				onclick={theme.toggle}
+				aria-label="Переключение темы"
+				aria-pressed={theme.current === "dark"}
+			>
+				{@render sun()}
+				{@render moon()}
+				<span class="theme-label">Тема</span>
+			</button>
+			<button
+				class="menu-toggle"
+				type="button"
+				bind:this={menuButton}
+				onclick={() => (open = !open)}
+				aria-controls="site-navigation"
+				aria-expanded={open}
+				aria-label={open ? "Закрыть меню" : "Открыть меню"}
+			>
+				<span></span><span></span><span></span>
+			</button>
+		</div>
 	</div>
 </header>
 
 {#snippet sun()}
 	<svg
+		aria-hidden="true"
 		class="sun"
 		xmlns="http://www.w3.org/2000/svg"
 		height="1em"
@@ -59,6 +90,7 @@
 {/snippet}
 {#snippet moon()}
 	<svg
+		aria-hidden="true"
 		class="moon"
 		xmlns="http://www.w3.org/2000/svg"
 		height="1em"
@@ -76,83 +108,117 @@
 		position: sticky;
 		top: 0;
 		z-index: 10;
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		padding: 1rem clamp(2rem, 5.5vw, 6rem);
-		padding-top: max(var(--safe-area-top), 1rem);
-		height: var(--header-height);
-		background-color: var(--theme-main-bg);
+		background: var(--theme-main-bg);
+		padding-top: var(--safe-area-top);
 		transition: var(--theme-transition);
 	}
 
-	.right-block {
+	.header-layout,
+	nav,
+	.controls {
 		display: flex;
-		gap: 2em;
+		align-items: center;
 	}
 
-	.logo img {
-		height: 38px;
+	.header-layout {
+		width: min(100% - 2 * var(--page-gutter), 110rem);
+		justify-content: space-between;
+		min-height: calc(var(--header-height) - var(--safe-area-top));
+		gap: clamp(0.75rem, 3vw, 2.5rem);
+		font-size: 0.9rem;
+		font-weight: 700;
 	}
 
 	nav {
-		display: flex;
-		flex-grow: 1;
-		justify-content: space-between;
-		font-weight: 700;
-		padding: 0 3rem;
-		max-width: 800px;
+		justify-content: center;
+		gap: clamp(0.75rem, 2.4vw, 2.25rem);
+	}
+
+	a,
+	.theme-toggle {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+	}
+
+	a:hover {
+		text-decoration: underline;
+		text-underline-offset: 0.35em;
+	}
+
+	.home {
+		flex: none;
+		width: clamp(4rem, 6.1vw, 6.75rem);
+	}
+
+	.home img {
+		width: 100%;
+	}
+
+	.controls {
+		gap: 0.75rem;
 	}
 
 	.theme-toggle {
-		font-weight: 700;
-		font-size: 2rem;
-		display: flex;
+		gap: 0.45rem;
+		justify-content: center;
+		min-width: 44px;
 	}
-	.sun {
-		display: none;
+
+	.sun,
+	.moon {
+		font-size: 1.55rem;
+		line-height: 1;
 	}
-	:global(.dark) .sun {
-		display: unset;
-	}
+
+	.sun,
 	:global(.dark) .moon {
 		display: none;
 	}
 
-	.menu-toggle {
-		display: flex;
-		align-items: center;
-		flex-direction: column;
-		gap: 0.5rem;
-		padding: 0.5rem 0;
-	}
-	.menu-toggle span {
-		width: 2.3rem;
-		height: 1px;
-		background-color: currentColor;
+	:global(.dark) .sun {
+		display: inline;
 	}
 
-	@media screen and (max-width: 900px) {
-		.logo img {
-			height: 24px;
-		}
+	.menu-toggle {
+		display: none;
+	}
+
+	@media (max-width: 900px) {
 		nav {
 			display: none;
-		}
-		.open nav {
-			display: flex;
-			flex-direction: column;
-			justify-content: space-evenly;
-			align-items: center;
 			position: absolute;
-			left: 0;
 			top: 100%;
-			width: 100%;
-			height: calc(100vh - var(--header-height));
-			font-size: 1.25rem;
-			max-width: none;
-			background-color: var(--theme-main-bg);
-			transition: var(--theme-transition);
+			inset-inline: 0;
+			align-items: stretch;
+			gap: 0;
+			max-height: calc(100dvh - var(--header-height));
+			overflow-y: auto;
+			padding: 0.5rem var(--page-gutter) 1rem;
+			background: var(--theme-main-bg);
+			border-bottom: 1px solid var(--theme-border);
+		}
+
+		.open nav {
+			display: grid;
+		}
+
+		.theme-label {
+			display: none;
+		}
+
+		.menu-toggle {
+			display: grid;
+			place-content: center;
+			gap: 7px;
+			width: 44px;
+			height: 44px;
+		}
+
+		.menu-toggle span {
+			width: 32px;
+			height: 2px;
+			background: var(--theme-main-text-muted);
 		}
 	}
 </style>

@@ -1,19 +1,20 @@
 <script>
 	import { asset, resolve } from "$app/paths";
 	import Button from "$lib/components/button/Button.svelte";
+	import * as photos from "$lib/content/organizerPhotos";
 
 	const team = [
-		{ id: "p1", name: "ANDREY LIPA", bg: "#002ff7", img: "/imgs/team/andrey.webp" },
-		{ id: "p2", name: "САВВАТИЙ SAVVATOZ", bg: "#ff3f25", img: "/imgs/team/savvatiy.webp" },
-		{ id: "p3", name: "MINI WOLFI", bg: "#ffbf00", img: "/imgs/team/wolfi.webp" },
-		{ id: "p4", name: "МИША UVB", bg: "#000000", img: "/imgs/team/misha.webp" },
-		{ id: "p5", name: "КСЕНИЯ МАЗУР", bg: "#d81fff", img: "/imgs/team/ksenia_v3.webp" },
-		{ id: "p6", name: "СВЕТА SV_PAK", bg: "#00c3ff", img: "/imgs/team/sveta.webp" },
+		{ id: "p1", name: "ANDREY LIPA", bg: "#002ff7", img: photos.andrey },
+		{ id: "p2", name: "САВВАТИЙ SAVVATOZ", bg: "#ff3f25", img: photos.savvatiy },
+		{ id: "p3", name: "MINI WOLFI", bg: "#ffbf00", img: photos.wolfi },
+		{ id: "p4", name: "МИША UVB", bg: "#1a2f62", img: photos.misha },
+		{ id: "p5", name: "КСЕНИЯ МАЗУР", bg: "#d81fff", img: photos.ksenia },
+		{ id: "p6", name: "СВЕТА SV_PAK", bg: "#00c3ff", img: photos.sveta },
 	];
 </script>
 
 <section>
-	<h2 class="h3 title">Организаторы</h2>
+	<h2 class="festival-band h2 pixel-outline">Организаторы</h2>
 
 	<div class="grid-wrapper">
 		<div class="logo-overlay">
@@ -23,7 +24,7 @@
 		<div class="grid">
 			{#each team as member (member.id)}
 				<div class={["grid__card", member.id]} style:--bg={member.bg} style:grid-area={member.id}>
-					<img src={asset(member.img)} alt={member.name} loading="lazy" />
+					<img src={member.img} alt={member.name} loading="lazy" />
 				</div>
 			{/each}
 
@@ -32,13 +33,13 @@
 		</div>
 	</div>
 
-	<div class="info">
+	<div class="page-width section-space festival-feature">
 		<p class="description">
-			Determination Event Team — это наша дружная команда. В первую очередь мы друзья, а во вторую (хоть и не менее
-			важную) — мы коллеги, которые совместными усилиями хотят создавать интересные, запоминающиеся фестивали,
-			объединяющие сообщества людей, которые мы так сильно любим.
+			Determination Event Team — это наша дружная команда. В первую очередь мы друзья, а во вторую (хоть и не менее важную) — мы коллеги,
+			которые совместными усилиями хотят создавать интересные, запоминающиеся фестивали, объединяющие сообщества людей, которые мы так
+			сильно любим.
 		</p>
-		<Button href={resolve("/about")} arrow size={0.8}>ОРГАНИЗАТОРЫ</Button>
+		<Button size={1.12} href={resolve("/about")}>Организаторы</Button>
 	</div>
 </section>
 
@@ -46,17 +47,12 @@
 	section {
 		max-width: 1920px;
 		width: 100%;
-		margin: 0 auto;
-		margin-bottom: clamp(10rem, -3.5rem + 36vw, 28rem);
+		margin-inline: auto;
 	}
 
-	.title {
-		background-color: var(--theme-secondary-bg);
-		color: var(--theme-secondary-text);
-		transition: var(--theme-transition);
-		text-align: center;
-		text-transform: uppercase;
-		padding: 0.5em 0;
+	.festival-band {
+		border-block: 0;
+		background: var(--theme-main-bg);
 	}
 
 	.grid-wrapper {
@@ -99,7 +95,7 @@
 
 	.grid__card img {
 		height: 100%;
-		width: fit-content;  /* fix issue in webkit browsers */
+		width: fit-content; /* fix issue in webkit browsers */
 		aspect-ratio: 0.723;
 		object-fit: cover;
 	}
@@ -109,20 +105,6 @@
 	}
 	.grid__decor_right {
 		clip-path: polygon(0 0, 100% 0, 0% 100%);
-	}
-
-	.info {
-		max-width: calc(1200px + 2 * 3rem);
-		margin: clamp(4rem, -2rem + 16vw, 12rem) auto;
-		padding: 0 3rem;
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 4rem;
-	}
-
-	.description {
-		max-width: 680px;
 	}
 
 	@media screen and (max-width: 900px) {
@@ -152,9 +134,9 @@
 			width: 80%;
 		}
 
-		.info {
-			flex-direction: column;
-			padding: 0 1.5rem;
+		.festival-feature {
+			gap: clamp(2.5rem, 18vw, 5rem);
+			padding-block: clamp(3rem, 14vw, 5rem);
 		}
 	}
 </style>

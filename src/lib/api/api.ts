@@ -3,7 +3,19 @@ import { fetchJsonGet, fetchDelete, fetchJsonPost, fetchPost } from "$lib/utils/
 import { createMutation, createQuery, useQueryClient, type QueryClient, type QueryKey } from "@tanstack/svelte-query";
 
 
-export class ApiError extends Error { }
+export class ApiError extends Error
+{
+	constructor(
+		message: string,
+		public readonly status = 0,
+		public readonly code?: string,
+		public readonly retryAfter?: number,
+	)
+	{
+		super(message);
+		this.name = "ApiError";
+	}
+}
 
 export type Modify<T, R> = Omit<T, keyof R> & R;
 export interface ResponseMsg

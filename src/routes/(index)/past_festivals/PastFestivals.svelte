@@ -1,148 +1,226 @@
-<script>
-	import { asset, resolve } from "$app/paths";
+<script lang="ts">
+	import { resolve } from "$app/paths";
+	import confetti from "$lib/assets/underparty/home/past-confetti.svg";
+	import confettiMobile from "$lib/assets/underparty/home/past-confetti-mobile.webp";
+	import garland from "$lib/assets/underparty/home/review-garland.webp";
+	import review from "$lib/assets/underparty/home/review.webp";
+	import reviewMobile from "$lib/assets/underparty/home/review-mobile.webp";
 	import Button from "$lib/components/button/Button.svelte";
-	import confetti from "./confetti.svg";
-	import confetti2 from "./confetti2.svg";
-
-	const confetti_url = `url("${confetti}")`;
-	const confetti2_url = `url("${confetti2}")`;
+	import FestivalSprite from "$lib/components/FestivalSprite.svelte";
 </script>
 
-<section>
-	<h2 class="h3 title">Прошедшие фестивали</h2>
-
-	<div class="hero">
-		<!-- <span class="date h4">12.08.2025</span> -->
-		<img src={asset("/imgs/past_fest/hero_2025.webp")} alt="Четыре улыбающихся молодых человека с бейджами на шее стоят в обнимку на сцене на тёмном фоне" loading="lazy" />
+<section aria-labelledby="past-title">
+	<div class="review-photo">
+		<svg width="0" height="0" aria-hidden="true">
+			<defs>
+				<clipPath id="review-photo-edge" clipPathUnits="objectBoundingBox">
+					<path d="M0 0C.3 .061 .68 .067 1 .012V1H0Z" />
+				</clipPath>
+			</defs>
+		</svg>
+		<img class="garland" src={garland} alt="" width="1800" height="600" loading="lazy" decoding="async" />
+		<picture>
+			<source media="(max-width: 700px)" srcset={reviewMobile} width="390" height="333" />
+			<img
+				class="portrait"
+				src={review}
+				alt="Участники фестиваля стоят в обнимку на сцене"
+				width="1800"
+				height="968"
+				loading="lazy"
+				decoding="async"
+			/>
+		</picture>
 	</div>
 
-	<div class="review h4">
-		<p>Отзыв:</p>
-		<blockquote class="review__text">
-			“ЙООО ЧУВАКИ ЭТО БЫЛО МОЩНО, СПАСИБО!! Куча фендомов в одной огромной тусовке, впечатлений и эмоций просто море,
-			ОТДЕЛЬНОЕ СПАСИБО 3 ЛЮДЯМ, ЧТО УГАДАЛИ ПЕРСОНАЖА Я ВАС ЛЮБЛЮ ХВАХВХВХ”
-		</blockquote>
-		<p class="review__author">Kido Skullcat</p>
-	</div>
+	<figure class="page-width section-space review">
+		<time datetime="2025-08-12">12.08.2025</time>
+		<div class="review-sprite sm-hide" aria-hidden="true">
+			<div class="dark-hide"><FestivalSprite name="susie-light" /></div>
+			<div class="light-hide"><FestivalSprite name="susie" /></div>
+		</div>
+		<figcaption>
+			<p>Отзыв:</p>
+			<blockquote>
+				«Лучший фест среди всех, что я посещал. Спасибо, что продолжаете торжество. Именно здесь каждый может продемонстрировать свою любовь
+				к инди-играм, анимации, музыке, косплею».
+			</blockquote>
+			<p class="author">Владимир Варлапов</p>
+		</figcaption>
+	</figure>
 
-	<div class="promo" style:--bg1={confetti_url} style:--bg2={confetti2_url}>
-		<div class="promo__inner">
+	<div class="promo section-space" style:--confetti={`url("${confetti}")`} style:--confetti-mobile={`url("${confettiMobile}")`}>
+		<div class="page-width festival-feature">
 			<div>
-				<h3 class="h2 promo__title">Прошедшие фестивали</h3>
-				<p class="promo__text">
-					Мы проводим мероприятия далеко не в первый раз, но с каждым разом всё больше растём и развиваемся! Про наши
-					предыдущие ивенты вы можете узнать в соответствующем разделе!
+				<h2 id="past-title" class="h2">Прошедшие фестивали</h2>
+				<p>
+					Мы проводим мероприятия далеко не в первый раз, но с каждым разом всё больше растём и развиваемся! Про наши предыдущие ивенты вы
+					можете узнать в соответствующем разделе!
 				</p>
 			</div>
-			<div class="promo__action">
-				<Button href={resolve("/past_festivals")} arrow white_arrow size={0.85}>КАК ЭТО БЫЛО</Button>
-			</div>
+			<Button size={1.12} href={resolve("/past_festivals")}>Как это было</Button>
 		</div>
 	</div>
 </section>
 
 <style>
-	section {
-		max-width: 1920px;
-		width: 100%;
-		margin: 10rem auto 0 auto;
-		display: flex;
-		flex-direction: column;
-	}
-
-	.title {
-		background-color: var(--theme-secondary-bg);
-		color: var(--theme-secondary-text);
-		transition: var(--theme-transition);
-		text-align: center;
-		text-transform: uppercase;
-		padding: 0.5em 0;
-	}
-
-	.hero {
+	.review-photo {
 		position: relative;
-		width: 100%;
-		height: clamp(20rem, 11rem + 37vw, 43rem);
-		overflow: hidden;
+		max-width: 120rem;
+		margin-inline: auto;
+		overflow-x: clip;
 	}
 
-	/* .date {
+	.review-photo svg {
 		position: absolute;
-		top: clamp(1.5rem, 0.1rem + 5.6vw, 5rem);
-		left: clamp(1.5rem, 0.1rem + 5.6vw, 5rem);
-		color: #fff;
-		z-index: 2;
-	} */
+	}
 
-	.hero img {
+	.portrait {
 		width: 100%;
-		height: 120%;
-		display: block;
-		object-fit: cover;
-		transform: translateY(-8.3%);
+	}
+
+	.garland {
+		position: absolute;
+		z-index: 1;
+		inset: 0 auto auto -3.33%;
+		width: 113.125%;
+		max-width: none;
+		transform: translateY(-28.9%);
+		pointer-events: none;
 	}
 
 	.review {
-		max-width: calc(1200px + 2 * 1.5rem);
-		margin: clamp(2rem, -0.4rem + 9.6vw, 8rem) auto;
-		padding: 0 1.5rem;
-		display: flex;
-		flex-direction: column;
+		position: relative;
+		padding-block: clamp(2.5rem, 7vw, 8rem) clamp(2.5rem, 5.2vw, 6.25rem);
 	}
 
-	.review__text {
-		font-size: 1.3em;
+	time {
+		display: block;
+		font-family: var(--display-font);
+		font-size: clamp(0.875rem, 1.5vw, 1.8rem);
+	}
+
+	.review-sprite {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+	}
+
+	.review-sprite > div {
+		--sprite-size: clamp(8rem, 17.65vw, 21.1875rem);
+		position: absolute;
+		inset: auto auto 0 1.45%;
+	}
+
+	.review-sprite > .dark-hide {
+		--sprite-size: clamp(7rem, 12.19vw, 14.625rem);
+		--sprite-aspect: 136 / 216;
+		inset: auto auto max(-0.7rem, -0.57vw) 4.17%;
+	}
+
+	figcaption,
+	time {
+		width: min(100% - 2 * var(--page-gutter), var(--page-width));
+		margin-inline: auto;
+	}
+
+	blockquote {
+		margin-block: 0.7rem 2rem;
+		font-size: clamp(1.05rem, 0.7rem + 1.65vw, 2.7rem);
 		font-weight: 600;
-		margin-top: 1.5em;
-		margin-bottom: 3.5em;
+		line-height: 1.2;
 	}
 
-	.review__author {
-		align-self: flex-end;
+	.author {
+		text-align: right;
 	}
 
 	.promo {
-		background-color: var(--theme-primary-bg);
-		background-image: var(--bg1);
-		background-repeat: no-repeat;
-		background-position: center;
-		background-size: cover;
-		color: var(--theme-primary-text);
-		padding: clamp(2.5rem, -0.4rem + 10vw, 9rem) 0;
-	}
-
-	.promo__inner {
-		max-width: calc(1200px + 2 * 3rem);
-		margin: 0 auto;
-		padding: 0 3rem;
-		display: flex;
-		justify-content: space-between;
+		display: grid;
 		align-items: center;
-		gap: 4rem;
+		min-height: min(36.85vw, 44.25rem);
+		background: var(--theme-feature-bg) var(--confetti) no-repeat;
+		background-position: calc(50% + min(1.18vw, 1.42rem)) max(-8.44vw, -10.125rem);
+		background-size: min(95.27vw, 114.32rem) auto;
+		color: var(--color-white);
 	}
 
-	.promo__title {
-		margin-bottom: 0.95em;
+	.promo p {
+		text-shadow: 0 1px 3px var(--color-black);
+	}
+
+	h2 {
+		max-width: 13ch;
 		text-transform: uppercase;
 	}
 
-	.promo__text {
-		max-width: 680px;
-		font-weight: 700;
+	@media (min-width: 901px) {
+		.review {
+			width: min(100%, 120rem);
+		}
+
+		time {
+			position: absolute;
+			inset: clamp(2rem, 3.3vw, 4rem) auto auto 5.26%;
+			width: auto;
+		}
+
+		figcaption > p {
+			font-size: clamp(1rem, 1.75vw, 2.1rem);
+		}
+
+		blockquote {
+			margin-block: clamp(1rem, 2.35vw, 2.8rem) clamp(1.5rem, 6.65vw, 8rem);
+		}
 	}
 
-	.promo__action {
-		flex-shrink: 0;
-		margin-block: 3rem;
+	@media (max-width: 900px) {
+		figcaption,
+		time {
+			width: 100%;
+		}
 	}
 
-	@media screen and (max-width: 900px) {
-		.promo__inner {
-			flex-direction: column;
+	@media (max-width: 700px) {
+		.portrait {
+			clip-path: url(#review-photo-edge);
+		}
+
+		.garland {
+			inset-inline-start: -77.69%;
+			width: 264.62%;
+			transform: translateY(-48%);
+		}
+
+		.review {
+			padding-block: 2rem 1.65rem;
+		}
+
+		time {
+			display: none;
 		}
 
 		.promo {
-			background-image: var(--bg2);
+			min-height: clamp(25rem, 151vw, 38rem);
+			padding-block: clamp(2.5rem, 12vw, 3rem) clamp(2.5rem, 20vw, 5rem);
+			background-image: var(--confetti-mobile);
+			background-position: center;
+			background-size: 100% 100%;
+		}
+
+		.promo .festival-feature {
+			width: min(100% - 2 * var(--page-gutter), 30rem);
+			align-self: stretch;
+			align-content: space-between;
+		}
+
+		.promo .festival-feature > div {
+			width: min(100%, 17.5rem);
+			text-align: left;
+		}
+
+		h2 {
+			font-size: clamp(2.3rem, 11.5vw, 3.75rem);
 		}
 	}
 </style>

@@ -1,23 +1,13 @@
-<script module>
-	import { clamp } from "$lib/utils/clamp";
-	import { ReactiveResizeValue } from "$lib/utils/reactiveResizeValue.svelte";
-	const scale = new ReactiveResizeValue(() => clamp(0.7, window.innerWidth / 600, 1), 0.7);
-</script>
-
 <script lang="ts">
 	/* eslint-disable svelte/no-navigation-without-resolve */
-	import back from "./back.svg";
-	import back2 from "./back2.svg";
-	import arrow from "./arrow.svg";
-	import type { HTMLButtonAttributes, HTMLAnchorAttributes } from "svelte/elements";
-	scale.registerOnMount();
+	import type { HTMLAnchorAttributes, HTMLButtonAttributes } from "svelte/elements";
 
 	const {
 		children,
 		size = 1,
-		small,
-		arrow: addArrow = false,
-		white_arrow = false,
+		small = false,
+		arrow = false,
+		type = "button",
 		href,
 		class: className,
 		...props
@@ -26,79 +16,94 @@
 			size?: number;
 			small?: boolean;
 			arrow?: boolean;
-			white_arrow?: boolean;
 		} = $props();
-
-	const backUrl = $derived(`url("${small ? back2 : back}")`);
 </script>
 
-{#if href}
-	<a
-		{href}
-		{...props}
-		style:--button-scale={scale.value}
-		style:--back={backUrl}
-		style:--size={size}
-		class={[className, "btn", addArrow && "btn_arrow", small && "btn_small"]}
-	>
+{#snippet content()}
+	<span class="button-face">
 		{@render children?.()}
-		{#if addArrow}
-			<img src={arrow} alt="" class={["arrow", white_arrow && "white_arrow"]} />
+		{#if arrow}
+			<span aria-hidden="true">→</span>
 		{/if}
+	</span>
+{/snippet}
+
+{#if href}
+	<a {href} {...props} style:--button-size={size} class={[className, "button", small && "small"]}>
+		{@render content()}
 	</a>
 {:else}
-	<button
-		{...props}
-		style:--button-scale={scale.value}
-		style:--back={backUrl}
-		style:--size={size}
-		class={[className, "btn", addArrow && "btn_arrow", small && "btn_small"]}
-	>
-		{@render children?.()}
-		{#if addArrow}
-			<img src={arrow} alt="" class={["arrow", white_arrow && "white_arrow"]} />
-		{/if}
+	<button {type} {...props} style:--button-size={size} class={[className, "button", small && "small"]}>
+		{@render content()}
 	</button>
 {/if}
 
 <style>
-	.btn {
-		/* --_s: clamp(0.7, 100vw / 600px, 1); */
-		--_s: var(--button-scale);
-		position: relative;
+	.button {
+		--edge: 0.19em;
+		--depth: 0.53em;
+		--corner: 0.42em;
+		--outline: var(--theme-button-outline-width, 0px);
+		--button-ink: var(--theme-button-frame);
+		--button-surface: var(--theme-button-outline);
 		display: inline-block;
-		border: 30px solid transparent;
-		border-width: 16px 20px 32px 16px;
-		border-image: var(--back) 16 20 32 16 fill / 16px 20px 32px 16px repeat;
-		padding: 0.1em 0.5em;
-		color: black;
-		font-family: "Zero Cool", Arial, Helvetica, sans-serif;
-		/* font-size: 1.8rem; */
-		font-size: calc(clamp(1.75rem, 0.8281rem + 1.75vw, 2.1875rem) * var(--size, 1));
-		transition: filter 100ms;
-		white-space: nowrap;
+		max-width: 100%;
+		color: var(--button-ink);
+		font-family: var(--display-font);
+		font-size: calc(clamp(1.5rem, 1.18rem + 0.7vw, 2.15rem) * var(--button-size));
+		line-height: 1;
+		text-align: center;
+		overflow-wrap: anywhere;
 	}
-	.btn:hover,
-	.btn:focus-visible {
-		filter: invert(1);
+
+	.button-face {
+		position: relative;
+		isolation: isolate;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.6em;
+		min-height: 44px;
+		padding: 0.56em 1.14em calc(0.56em + var(--depth) + var(--outline));
+		background: var(--button-surface);
+		clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--corner)), calc(100% - var(--corner)) 100%, 0 100%);
 	}
-	.btn_arrow {
-		margin-right: calc(7rem * var(--_s));
-	}
-	.btn_small {
-		padding: 0.5rem 1rem;
-		border-width: 8px 12px 22px 8px;
-		border-image: var(--back) 8 12 22 8 fill / 8px 12px 22px 8px repeat;
-	}
-	.arrow {
+
+	.button-face::before,
+	.button-face::after {
+		content: "";
 		position: absolute;
-		top: 50%;
-		right: -20px;
-		transform: translate(100%, -50%) scale(var(--_s));
-		transform-origin: left;
+		pointer-events: none;
 	}
-	:global(.dark) .arrow,
-	.white_arrow {
-		filter: invert(1);
+
+	.button-face::before {
+		z-index: -2;
+		inset: var(--outline);
+		background: var(--button-ink);
+		clip-path: inherit;
+	}
+
+	.button-face::after {
+		z-index: -1;
+		inset: calc(var(--edge) + var(--outline)) calc(var(--edge) + var(--outline)) calc(var(--depth) + var(--outline));
+		background: var(--button-surface);
+	}
+
+	.button:is(:hover, :focus-visible):not(:disabled) {
+		--button-ink: var(--theme-button-outline);
+		--button-surface: var(--theme-button-frame);
+	}
+
+	.button:active:not(:disabled) .button-face {
+		transform: translateY(3px);
+	}
+
+	.button:disabled {
+		opacity: 0.65;
+		cursor: not-allowed;
+	}
+
+	.small .button-face {
+		padding: 0.4em 0.7em calc(0.4em + var(--depth) + var(--outline));
 	}
 </style>

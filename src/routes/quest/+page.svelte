@@ -1,4 +1,7 @@
 <script lang="ts">
+	import ContentPlaceholder from "$lib/components/ContentPlaceholder.svelte";
+	import FestivalBand from "$lib/components/FestivalBand.svelte";
+	import FestivalPageTitle from "$lib/components/FestivalPageTitle.svelte";
 	import { getTitle } from "$lib/utils/getTtile";
 </script>
 
@@ -6,37 +9,16 @@
 	<title>{getTitle("Голосование")}</title>
 </svelte:head>
 
-<section class="borderedCard">
-	<div class="introBox">
-		<h1>Голосование</h1>
-		<p>Время прошло...</p>
+<FestivalPageTitle title="Голосование" />
+<section aria-labelledby="vote-title">
+	<FestivalBand id="vote-title" title="Поделись голосом" />
+	<div class="page-width section-space inactive-vote">
+		<ContentPlaceholder text="Голосование пока не открыто." />
 	</div>
 </section>
 
 <style>
-	section {
-		margin: 1em;
-		padding: 1em;
-		height: calc(100dvh - var(--header-height) - 3em);
-		display: flex;
-		overflow: hidden;
-		position: relative;
-	}
-
-	.introBox {
-		position: absolute;
-		inset: 0;
-		padding: 1em;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		text-align: center;
-		gap: 1rem;
-	}
-	h1 {
-		font-size: 2rem;
-		font-weight: 600;
-		text-transform: uppercase;
+	.inactive-vote {
+		min-height: clamp(15rem, 27vw, 36rem);
 	}
 </style>

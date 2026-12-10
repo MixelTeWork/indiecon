@@ -1,15 +1,21 @@
-<script>
+<script lang="ts">
 	import { textWave } from "$lib/utils/textWave";
-
 </script>
-<section use:textWave>Скоро тут будет расписание</section>
+
+<div class="page-width section-space schedule">
+	<p class="borderedCard" use:textWave>Расписание появится ближе к фестивалю.</p>
+</div>
 
 <style>
-	section {
-		margin-block: clamp(4rem, 0.6rem + 13.6vw, 12.5rem);
-		font-size: 3em;
-		font-weight: 600;
-		color: var(--theme-accent-bg);
+	.schedule {
+		display: grid;
+		justify-items: center;
+	}
+
+	p {
+		max-width: 100%;
+		padding: clamp(1.25rem, 3vw, 2.5rem);
+		font-weight: 700;
 		text-align: center;
 	}
 </style>

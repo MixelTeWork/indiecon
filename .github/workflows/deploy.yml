@@ -16,8 +16,13 @@ concurrency:
   # queue: max
 
 jobs:
-  gh_build:
+  build:
     runs-on: ubuntu-latest
+    env:
+      PUBLIC_API_URL: ${{ vars.PUBLIC_API_URL }}
+      PUBLIC_TIMETABLE_API: ${{ vars.PUBLIC_TIMETABLE_API }}
+    outputs:
+      pages: ${{ steps.pages.outcome }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -31,22 +36,49 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: build
+      - name: Check types
+        id: check
+        env:
+          PUBLIC_BASE_URL: ${{ vars.PUBLIC_BASE_URL }}
+        run: npm run check
+
+      - name: Build GitHub Pages preview
         env:
           BASE_PATH: '/${{ github.event.repository.name }}'
           PUBLIC_BASE_URL: 'https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}'
-          PUBLIC_API_URL: ${{ vars.PUBLIC_API_URL }}
-          PUBLIC_TIMETABLE_API: ${{ vars.PUBLIC_TIMETABLE_API }}
-        run: |
-          npm run build
+          PUBLIC_SALES_KEY: ''
+        run: npm run build
 
       - name: Upload Artifacts
+        id: pages
         uses: actions/upload-pages-artifact@v5
         with:
           path: 'build/'
 
+      - name: Build site
+        id: site
+        if: ${{ !cancelled() && steps.check.outcome == 'success' }}
+        env:
+          PUBLIC_BASE_URL: ${{ vars.PUBLIC_BASE_URL }}
+          PUBLIC_SALES_KEY: ${{ vars.PUBLIC_SALES_KEY }}
+          PUBLIC_SALES_EVENT_ID: ${{ vars.PUBLIC_SALES_EVENT_ID }}
+          PUBLIC_SALES_API_URL: ${{ vars.PUBLIC_SALES_API_URL }}
+          PUBLIC_SALES_CATALOG_URL: ${{ vars.PUBLIC_SALES_CATALOG_URL }}
+          PUBLIC_SALES_MAX_TICKETS: ${{ vars.PUBLIC_SALES_MAX_TICKETS }}
+          PUBLIC_SALES_PAYMENT_ORIGINS: ${{ vars.PUBLIC_SALES_PAYMENT_ORIGINS }}
+          PUBLIC_SALES_SUPPORT_EMAIL: ${{ vars.PUBLIC_SALES_SUPPORT_EMAIL }}
+        run: npm run build
+
+      - name: Deploy to Branch
+        if: ${{ !cancelled() && steps.site.outcome == 'success' }}
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          branch: build
+          folder: build
+
   deploy:
-    needs: gh_build
+    needs: build
+    if: ${{ !cancelled() && needs.build.outputs.pages == 'success' }}
     runs-on: ubuntu-latest
 
     permissions:
@@ -61,31 +93,3 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5
-
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Install Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: build
-        env:
-          PUBLIC_BASE_URL: ${{ vars.PUBLIC_BASE_URL }}
-          PUBLIC_API_URL: ${{ vars.PUBLIC_API_URL }}
-          PUBLIC_TIMETABLE_API: ${{ vars.PUBLIC_TIMETABLE_API }}
-        run: npm run build
-
-      - name: Deploy to Branch
-        uses: JamesIves/github-pages-deploy-action@v4
-        with:
-          branch: build
-          folder: build
