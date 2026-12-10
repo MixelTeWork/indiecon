@@ -1,0 +1,1 @@
+button.svelte-1on67t3{--arrow-width:var(--carousel-arrow-width,clamp(2rem, 3.2vw, 3.875rem));flex:0 0 max(44px, var(--arrow-width));place-items:center;min-width:44px;min-height:44px;display:grid}svg.svelte-1on67t3{width:var(--arrow-width)}.next.svelte-1on67t3 svg:where(.svelte-1on67t3){transform:scaleX(-1)}

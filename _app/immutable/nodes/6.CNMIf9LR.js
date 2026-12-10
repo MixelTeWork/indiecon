@@ -1,0 +1,1 @@
+import"../chunks/DiTibqXC.js";import"../chunks/B8UK1oE5.js";import{t as e}from"../chunks/Bp8tXjrz.js";function t(e){}function n(n){e(n,{title:`Правила мероприятия`,get document(){return t}})}export{n as component};

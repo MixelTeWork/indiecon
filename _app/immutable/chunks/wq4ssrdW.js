@@ -1,0 +1,1 @@
+var e=`/_app/immutable/assets/logo-dark.CtaNEGQv.webp`,t=`/_app/immutable/assets/logo-light.DV47NUVH.webp`;export{e as n,t};
