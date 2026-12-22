@@ -1,1 +1,0 @@
-import{B as e,D as t,K as n,W as r,ct as i,dt as a,k as o,st as s,x as c,y as l}from"./DiTibqXC.js";import"./B8UK1oE5.js";import{t as u}from"./DwyCYvVo.js";var d=o(`<div class="markdown svelte-ijfkso"><!></div>`);function f(o,f){i(f,!0);var p=d();l(`ijfkso`,t=>{e(e=>{r.title=e??``},[()=>u(f.title)])}),c(n(p),()=>f.document,(e,t)=>{t(e,{})}),a(p),t(o,p),s()}export{f as t};

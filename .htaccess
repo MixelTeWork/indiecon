@@ -13,7 +13,9 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L,NE]
 
 RewriteRule (^|/)\. - [R=404,L]
 
-# RewriteRule ^api/v1/shows(.*)$ live-timetable-proxy.wsgi/$1 [QSA,PT,L]
+# Only the public catalog snapshots and individual tickets belong in this tree.
+RewriteRule ^ticketshop/catalog/([a-f0-9]{32}\.json|tickets/[a-f0-9]{64}\.png)$ - [END]
+RewriteRule ^ticketshop(?:/|$) - [R=404,L]
 
 ErrorDocument 404 /404/index.html
 
@@ -25,6 +27,7 @@ ErrorDocument 404 /404/index.html
 # Default cache policy
 Header onsuccess unset Cache-Control
 Header always set Cache-Control "no-cache"
+Header always set Cache-Control "private, no-store" "expr=%{REQUEST_URI} =~ m#^/ticketshop/catalog/tickets/#"
 
 # SvelteKit immutable assets - 1 year
 Header always set Cache-Control "public, max-age=31536000, immutable" "expr=%{REQUEST_URI} =~ m#^/_app/immutable/# && (%{REQUEST_STATUS} == 200 || %{REQUEST_STATUS} == 206 || %{REQUEST_STATUS} == 304)"
