@@ -1,51 +1,60 @@
-<script>
+<script lang="ts">
 	import { getTitle } from "$lib/utils/getTtile";
-	import Tickets from "./Tickets.svelte";
+	import Checkout from "./Checkout.svelte";
+	import Button from "$lib/components/button/Button.svelte";
+	import FestivalBand from "$lib/components/FestivalBand.svelte";
+	import FestivalPageTitle from "$lib/components/FestivalPageTitle.svelte";
+	import { festival } from "$lib/content/festival";
+	import { salesConfiguration } from "$lib/api/sales";
+	const { config, configError } = salesConfiguration;
 </script>
 
 <svelte:head>
 	<title>{getTitle("Билеты")}</title>
 </svelte:head>
 
-<h1 class="h1">Виды билетов</h1>
-<h2 class="heading h3">Выбери подходящий</h2>
-<div class="text">
-	<p class="">Продажа билетов осуществляется в группе в ВК или телеграмм канале</p>
-</div>
-<Tickets />
+<FestivalPageTitle title={config ? "Виды билетов" : "Билеты"} uppercase />
+
+{#if config}
+	<FestivalBand title="Выбери подходящий" />
+	<Checkout {config} />
+{:else}
+	<div class="catalog-background">
+		<div class="page-width section-space">
+			<div class="borderedCard sales-status">
+				{#if configError}
+					<h2 class="h3">Онлайн-продажа временно недоступна</h2>
+					<p>Попробуйте зайти позже.</p>
+				{:else if festival.ticketsUrl}
+					<h2 class="h3">Билеты в продаже</h2>
+					<Button size={0.85} href={festival.ticketsUrl} target="_blank" rel="noopener noreferrer">Купить билет</Button>
+				{:else}
+					<h2 class="h3">Продажи ещё не открыты</h2>
+					<p>О старте продаж сообщим в новостях фестиваля.</p>
+					<Button size={0.85} href={festival.telegram} target="_blank" rel="noopener noreferrer">Новости фестиваля</Button>
+				{/if}
+			</div>
+		</div>
+	</div>
+{/if}
 
 <style>
-	h1 {
-		background-color: var(--theme-main-bg);
-		color: var(--theme-main-text);
-		transition: var(--theme-transition);
-		height: 5em;
+	.sales-status {
+		--bbm: 3;
+		--theme-focus: #2452b1;
+		display: grid;
+		justify-items: center;
+		gap: 0.9rem;
+		max-width: 39rem;
+		margin-inline: auto;
+		padding: clamp(1.25rem, 3.2vw, 3rem);
+		background: var(--color-white);
+		color: var(--color-black);
 		text-align: center;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		text-transform: uppercase;
 	}
 
-	.heading {
-		background-color: var(--theme-secondary-bg);
-		color: var(--theme-secondary-text);
-		transition: var(--theme-transition);
-		text-align: center;
-		text-transform: uppercase;
-		padding: 0.5em 0;
-	}
-
-	.text {
-		padding: clamp(2.5rem, 1.1rem + 5.6vw, 6rem) 4em 0 4em;
-		background-color: var(--theme-accent-bg);
-		color: var(--theme-accent-text);
-		transition: var(--theme-transition);
-	}
-	.text p {
-		font-size: clamp(1.375rem, 1.025rem + 1.4vw, 2.25rem);
-		max-width: 725px;
-		margin: auto;
-		text-align: center;
+	.sales-status p {
+		max-width: 32ch;
+		color: var(--color-blue-muted);
 	}
 </style>

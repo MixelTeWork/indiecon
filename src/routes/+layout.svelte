@@ -1,27 +1,21 @@
 <script lang="ts">
 	import { QueryClient, QueryClientProvider } from "@tanstack/svelte-query";
-	import { PUBLIC_BASE_URL } from "$env/static/public";
-	import favicon from "$lib/assets/favicon.svg";
-	import og_image from "$lib/assets/og_image.jpg";
+	import { siteUrl } from "$lib/config";
 	import "../app.css";
 	import "$lib/fonts/fonts.css";
 	import Header from "$lib/components/Header.svelte";
 	import Footer from "$lib/components/Footer.svelte";
-	import { resolve } from "$app/paths";
+	import { asset, resolve } from "$app/paths";
 	import { page } from "$app/state";
-	import CookieBanner from "$lib/components/CookieBanner.svelte";
 	import { setTitlePrefix } from "$lib/utils/getTtile";
+	import { festival } from "$lib/content/festival";
 
 	const { children } = $props();
-	const url = $derived(new URL(page.url.pathname, PUBLIC_BASE_URL).href);
-	const title = "ИНДИКОН 2.0 ӏ 14+ ӏ 15.08 Москва";
+	const url = $derived(new URL(page.url.pathname, siteUrl).href);
+	const title = `${festival.name} | ${festival.dates} ${festival.year} | ${festival.city}`;
+	const description = festival.description.join(" ");
 	setTitlePrefix(title);
-	const site_name = "Индикон";
-	const description =
-		"Любите инди-игры и анимацию? Хотите встретить единомышленников, посмотреть мерч и поучаствовать в активностях? Тогда добро пожаловать на наш фестиваль!";
-	const imgWidth = "1200";
-	const imgHeight = "630";
-	const img = $derived(new URL(og_image, PUBLIC_BASE_URL).href);
+	const img = new URL(asset(`${festival.media}/social.jpg`), siteUrl).href;
 
 	const queryClient = new QueryClient({
 		defaultOptions: { queries: { staleTime: Infinity, gcTime: Infinity, retry: 2, retryDelay: 1000 } },
@@ -34,7 +28,7 @@
 	{:else}
 		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 	{/if}
-	<link rel="icon" href={favicon} />
+	<link rel="icon" type="image/png" href={asset(`${festival.media}/icon.png`)} />
 	<title>{title}</title>
 	<meta name="description" content={description} />
 	<link rel="canonical" href={url} />
@@ -43,7 +37,7 @@
 
 	<meta property="og:title" content={title} />
 	<meta property="og:type" content="website" />
-	<meta property="og:site_name" content={site_name} />
+	<meta property="og:site_name" content={festival.name} />
 	<meta property="og:image" content={img} />
 	<meta property="og:url" content={url} />
 
@@ -51,8 +45,8 @@
 	<meta property="og:locale" content="ru_RU" />
 
 	<meta property="og:image:type" content="image/jpeg" />
-	<meta property="og:image:width" content={imgWidth} />
-	<meta property="og:image:height" content={imgHeight} />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
 
 	<meta name="twitter:site" content={url} />
 	<meta name="twitter:card" content="summary_large_image" />
@@ -63,9 +57,10 @@
 
 <QueryClientProvider client={queryClient}>
 	<div class="app">
+		<a class="skip-link" href="#content">К содержимому</a>
 		<Header />
 
-		<main>
+		<main id="content">
 			{@render children()}
 		</main>
 
@@ -73,21 +68,35 @@
 	</div>
 </QueryClientProvider>
 
-<CookieBanner />
-
 <style>
 	.app {
-		--header-height: calc(90px + var(--safe-area-top));
+		--header-height: calc(clamp(72px, 4.7vw, 90px) + var(--safe-area-top));
 		display: flex;
 		flex-direction: column;
 		min-height: 100vh;
 
 		@media screen and (width <= 900px) {
-			--header-height: calc(80px + var(--safe-area-top));
+			--header-height: calc(64px + var(--safe-area-top));
 		}
 	}
 
 	main {
 		flex-grow: 1;
+		padding-block-end: clamp(7.5rem, 14vw, 17rem);
+	}
+
+	.skip-link {
+		position: fixed;
+		z-index: 20;
+		top: 0.75rem;
+		left: 0.75rem;
+		padding: 0.65rem 1rem;
+		transform: translateY(-180%);
+		background: var(--theme-main-bg);
+		font-weight: 700;
+	}
+
+	.skip-link:focus {
+		transform: none;
 	}
 </style>

@@ -2,7 +2,7 @@
 	import { textWave } from "$lib/utils/textWave";
 	import { toCapitalCase } from "$lib/utils/toCapitalCase";
 	import { tick, untrack } from "svelte";
-	import { PUBLIC_TIMETABLE_API } from "$env/static/public";
+	import { timetableUrl } from "$lib/config";
 	import { numNoun } from "$lib/utils/numNoun";
 	import { SvelteSet } from "svelte/reactivity";
 
@@ -122,7 +122,8 @@
 			if (mock) {
 				data = mock.find((v) => v.id == currentDay)?.items || [];
 			} else {
-				const res = await fetch(`${PUBLIC_TIMETABLE_API}?festId=${festId}&day=${currentDay}`, {
+				if (!timetableUrl) throw new Error("Set PUBLIC_TIMETABLE_API before enabling the live schedule");
+				const res = await fetch(`${timetableUrl}?festId=${festId}&day=${currentDay}`, {
 					credentials: "omit",
 				});
 				if (!res.ok) throw new Error(`HTTP ${res.status}`);

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getApiUrl } from "$lib/api/api";
 	import { useMutationAuthByTicket } from "$lib/api/user";
 	import Spinner from "$lib/components/Spinner.svelte";
 	import imagefileToData from "$lib/utils/imagefileToData";
@@ -9,7 +10,7 @@
 	let inp: HTMLInputElement;
 </script>
 
-<div class="auth">
+<div class="auth ym-hide-content">
 	{#if mutation.isPending}
 		<Spinner />
 	{/if}
@@ -24,6 +25,7 @@
 			<p>15.08.2026</p>
 		</div>
 		<input
+			class="ym-disable-keys"
 			bind:this={inp}
 			type="file"
 			style:display="none"
@@ -42,11 +44,7 @@
 				const code = r?.data;
 				if (!code || !code.match(/\d+-\d+-\d+-\d+-\d+/)) {
 					error = "Изображение не содержит QR-кода или он некорректный.";
-					fetch("/api/auth_ticket_err", {
-						method: "POST",
-						headers: { "Content-Type": "application/json" },
-						body: JSON.stringify(code || ""),
-					});
+					void fetch(getApiUrl("/api/auth_ticket_err"), { method: "POST" }).catch(() => {});
 					return;
 				}
 				mutation.mutate({ code });

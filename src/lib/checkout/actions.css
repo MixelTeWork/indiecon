@@ -1,0 +1,13 @@
+.checkout-action {
+	background: var(--color-blue);
+	color: var(--color-white);
+	padding: 0.9rem 1.3rem;
+	font-weight: 700;
+	border-radius: 0.5rem;
+	cursor: pointer;
+}
+
+.checkout-action:disabled {
+	opacity: 0.5;
+	cursor: default;
+}

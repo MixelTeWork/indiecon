@@ -1,9 +1,21 @@
-import { PUBLIC_API_URL } from "$env/static/public";
+import { eventPlatformUrl } from "$lib/config";
 import { fetchJsonGet, fetchDelete, fetchJsonPost, fetchPost } from "$lib/utils/fetch";
 import { createMutation, createQuery, useQueryClient, type QueryClient, type QueryKey } from "@tanstack/svelte-query";
 
 
-export class ApiError extends Error { }
+export class ApiError extends Error
+{
+	constructor(
+		message: string,
+		public readonly status = 0,
+		public readonly code?: string,
+		public readonly retryAfter?: number,
+	)
+	{
+		super(message);
+		this.name = "ApiError";
+	}
+}
 
 export type Modify<T, R> = Omit<T, keyof R> & R;
 export interface ResponseMsg
@@ -19,7 +31,8 @@ export interface ImgData
 
 export function getApiUrl(path: string)
 {
-	return PUBLIC_API_URL.trim().replace(/[/]+$/, "") + "/" + path.trim().replace(/^[/]+/, "");
+	if (!eventPlatformUrl) throw new Error("Set PUBLIC_API_URL before enabling voting");
+	return eventPlatformUrl + "/" + path.trim().replace(/^[/]+/, "");
 }
 
 export function stdQuery<T>(queryKey: QueryKey, url: string)

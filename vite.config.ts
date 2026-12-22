@@ -10,6 +10,7 @@ const browsers = browserslist(pkg.browserslist);
 
 export default defineConfig({
 	plugins: [sveltekit()],
+	envPrefix: ["VITE_", "PUBLIC_"],
 	css: {
 		transformer: "lightningcss",
 		lightningcss: {

@@ -1,42 +1,42 @@
 <script>
-	import { asset } from "$app/paths";
+	import * as photos from "$lib/content/organizerPhotos";
 
 	const organizers = [
 		{
 			name: "ANDREY LIPA",
 			role: "Главный организатор",
 			bg: "#002FF7",
-			image: "/imgs/team/andrey.webp",
+			image: photos.andrey,
 		},
 		{
 			name: "MINI WOLFI",
 			role: "CMM, Организатор команды мерча",
 			bg: "#FFBF00",
-			image: "/imgs/team/wolfi.webp",
+			image: photos.wolfi,
 		},
 		{
 			name: "МИША UVB",
 			role: "Организатор гейм зоны",
 			bg: "#020202",
-			image: "/imgs/team/misha.webp",
+			image: photos.misha,
 		},
 		{
 			name: "САВВАТИЙ SAVVATOZ",
 			role: "Организатор волонтеров",
 			bg: "#FF3F25",
-			image: "/imgs/team/savvatiy.webp",
+			image: photos.savvatiy,
 		},
 		{
 			name: "СВЕТА SV_PAK",
 			role: "Организатор маркета",
 			bg: "#00C3FF",
-			image: "/imgs/team/sveta.webp",
+			image: photos.sveta,
 		},
 		{
 			name: "КСЕНИЯ МАЗУР",
 			role: "Организатор сцены",
 			bg: "#D81FFF",
-			image: "/imgs/team/ksenia_v3.webp",
+			image: photos.ksenia,
 		},
 	];
 </script>
@@ -47,13 +47,12 @@
 			<div class="info">
 				<div class="h4">{org.role}</div>
 				<h2 class="name h2">{org.name}</h2>
-				<!-- <p class="desc">{org.desc}</p> -->
 			</div>
 
 			<div class="image" style:--color={org.bg}>
 				<div class="image__bg"></div>
 
-				<img src={asset(org.image)} alt={org.name} loading="lazy" />
+				<img src={org.image} alt={org.name} loading="lazy" />
 			</div>
 		</div>
 	{/each}
@@ -75,12 +74,16 @@
 	.info {
 		grid-area: txt;
 		justify-self: end;
-		max-width: 600px;
+		width: min(100%, 37.5rem);
 		padding: 20% 2em;
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
-		gap: 3em;
+		gap: clamp(0.7rem, 1.8vw, 1.6rem);
+	}
+
+	.name {
+		font-size: clamp(2rem, 4vw, 4.8rem);
 	}
 
 	.image {
@@ -140,8 +143,7 @@
 		}
 		.info {
 			justify-self: center;
-			padding: 4em;
-			padding-bottom: 2em;
+			padding: clamp(2rem, 12vw, 4rem);
 			gap: 1em;
 		}
 		.image {
@@ -161,11 +163,6 @@
 			height: auto;
 			max-width: 600px;
 			margin-inline: auto;
-		}
-	}
-	@media (max-width: 389px) {
-		.info {
-			padding: 2em;
 		}
 	}
 </style>
