@@ -22,9 +22,15 @@ export interface ReservedCheckoutSession extends SessionKeys {
 export type CheckoutSession = PendingCheckoutSession | ReservedCheckoutSession;
 
 export class CheckoutStorageError extends Error {
-	constructor() {
-		super("Браузер не смог сохранить заказ. Разрешите хранение данных для этого сайта и повторите попытку.");
+	constructor(message = "Браузер не смог сохранить заказ. Разрешите хранение данных для этого сайта и повторите попытку.") {
+		super(message);
 		this.name = "CheckoutStorageError";
+	}
+}
+
+class DamagedOrder extends CheckoutStorageError {
+	constructor() {
+		super("Не удалось прочитать сохранённый заказ. Если вы уже начали оплату, обратитесь к организатору перед повторной покупкой.");
 	}
 }
 
@@ -71,10 +77,15 @@ function readAt(storage: Storage, key: string): CheckoutSession | null {
 		throw new CheckoutStorageError();
 	}
 	if (raw === null) return null;
+	let session: CheckoutSession | null;
 	try {
 		if (raw.length > 65536) throw new Error();
-		const session = parseSession(JSON.parse(raw));
+		session = parseSession(JSON.parse(raw));
 		if (!session) throw new Error();
+	} catch {
+		throw new DamagedOrder();
+	}
+	try {
 		// Only discard the browser copy. The server owns the hold and its expiration.
 		const deadline = session.order ? Date.parse(session.order.accessExpiresAt) : session.savedAt + 86_400_000;
 		if (deadline <= Date.now()) {
@@ -93,20 +104,29 @@ export function readSession(storage: Storage, config: SalesConfig): CheckoutSess
 
 export function readArchivedOrder(storage: Storage, config: SalesConfig, orderRef: string): ReservedCheckoutSession | null {
 	const entry = readAt(storage, archiveKey(config, orderRef));
-	return entry?.order && entry.order.orderRef === orderRef ? entry : null;
+	if (!entry) return null;
+	if (!entry.order || entry.order.orderRef !== orderRef) throw new DamagedOrder();
+	return entry;
 }
 
-export function archivedOrders(storage: Storage, config: SalesConfig): ReservedCheckoutSession[] {
+export function archivedOrders(storage: Storage, config: SalesConfig) {
 	const prefix = archiveKey(config, "");
 	try {
 		const orders: ReservedCheckoutSession[] = [];
+		let incomplete = false;
 		for (let index = storage.length - 1; index >= 0; index--) {
 			const key = storage.key(index);
 			if (!key?.startsWith(prefix)) continue;
-			const entry = readArchivedOrder(storage, config, key.slice(prefix.length));
-			if (entry) orders.push(entry);
+			try {
+				const entry = readArchivedOrder(storage, config, key.slice(prefix.length));
+				if (entry) orders.push(entry);
+			} catch (error) {
+				if (!(error instanceof DamagedOrder)) throw error;
+				incomplete = true;
+			}
 		}
-		return orders.sort((a, b) => Date.parse(b.order.expiresAt) - Date.parse(a.order.expiresAt));
+		orders.sort((a, b) => Date.parse(b.order.expiresAt) - Date.parse(a.order.expiresAt));
+		return { orders, incomplete };
 	} catch {
 		throw new CheckoutStorageError();
 	}
@@ -176,6 +196,8 @@ export function attachOrder(
 		throw new ApiError("Заказ больше не сохранён. Вернитесь к списку билетов.");
 	// A slower tab must not undo payment or replace a finished order with an earlier status.
 	if (latest.order && ((latest.order.paymentState === "paid" && order.paymentState !== "paid" && !order.attentionCode)
+		|| (latest.order.refundState && !order.attentionCode && !order.refundState)
+		|| (latest.order.refundState === "full" && order.refundState === "partial")
 		|| (latest.order.attentionCode !== session.order?.attentionCode && latest.order.attentionCode && !order.attentionCode && order.paymentState !== "paid")
 		|| (latest.order.reservationState !== "held" && order.reservationState === "held")
 		|| (latest.order.deliveryState === "sent" && order.deliveryState === "pending" && !order.attentionCode)))
@@ -198,6 +220,7 @@ export function attachOrder(
 			fulfillmentState: order.fulfillmentState,
 			deliveryState: order.deliveryState,
 			attentionCode: order.attentionCode,
+			refundState: order.refundState,
 		},
 	};
 	const key = active ? storageKey(config) : archiveKey(config, order.orderRef);

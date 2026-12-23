@@ -61,6 +61,7 @@ const deliveryStates = ["pending", "partial", "sent", "failed"] as const;
 
 export interface OrderStatus {
 	ticketFiles?: PurchasedTickets;
+	refundState?: "full" | "partial";
 	orderRef: string;
 	orderNumber: string;
 	expiresAt: string;
@@ -286,6 +287,7 @@ export function validOrderStatus(value: unknown): value is OrderStatus {
 		paymentStates.some((state) => state === order.paymentState) &&
 		fulfillmentStates.some((state) => state === order.fulfillmentState) &&
 		deliveryStates.some((state) => state === order.deliveryState) &&
+		(order.refundState === undefined || order.refundState === "full" || order.refundState === "partial") &&
 		(order.attentionCode === null || typeof order.attentionCode === "string")
 	);
 }

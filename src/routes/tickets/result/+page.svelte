@@ -120,12 +120,12 @@
 				session = archived && ref !== null ? readArchivedOrder(localStorage, config, ref) : current;
 				if (!archived && session?.order)
 					previous =
-						archivedOrders(localStorage, config).find(
+						archivedOrders(localStorage, config).orders.find(
 							(entry) => entry.order.orderRef !== order?.orderRef && needsPaymentVerification(entry),
 						) ?? null;
 			}
-		} catch {
-			storageError = new CheckoutStorageError().message;
+		} catch (err) {
+			storageError = err instanceof CheckoutStorageError ? err.message : new CheckoutStorageError().message;
 		}
 		const url = location.pathname + (archived && ref !== null ? `?order=${encodeURIComponent(ref)}` : "");
 		// Pin this history entry to its order even if another tab starts a new one.
@@ -287,6 +287,8 @@
 		if (statusError && paymentResult === "paid") return "Оплата подтверждена. Нажмите «Обновить статус», чтобы проверить отправку билетов.";
 		if (statusError && paymentResult === "closed") return "Оплата закрыта. Нажмите «Обновить статус».";
 		if (statusError && paymentResult === "manual_review") return "Заказ требует проверки организатором. Не оплачивайте его повторно.";
+		if (value.refundState === "full") return "Деньги за заказ возвращены полностью. Все билеты этого заказа недействительны.";
+		if (value.refundState === "partial") return "Часть денег за заказ возвращена. Возвращённые билеты недействительны. Остальные билеты можно использовать.";
 		if (value.attentionCode || value.paymentState === "manual_review" || value.fulfillmentState === "manual_review")
 			return "Заказ требует проверки организатором. Не оплачивайте его повторно и обратитесь к нам с номером заказа.";
 		if (value.fulfillmentState === "issued" && value.deliveryState === "sent")
@@ -319,8 +321,9 @@
 		<h2 class="h3">Заказ #{order.orderNumber}</h2>
 		<p>Сумма: <strong>{money(order.total)}</strong></p>
 		<p class="status" role="status" data-testid="order-status">{statusText(order)}</p>
-		{#if order.paymentState === "paid" && order.fulfillmentState === "issued" && !order.attentionCode}
+		{#if order.paymentState === "paid" && order.fulfillmentState === "issued" && (!order.attentionCode || order.refundState)}
 			{#if ticketFiles}
+				{#if order.refundState}<p>Ниже сохранены исходные копии всех билетов, включая возвращённые.</p>{/if}
 				<OrderTickets listing={ticketFiles} />
 			{:else if !checking && !storageBlocked && !statusError && order.deliveryState !== "sent"}
 				<p>Чтобы проверить, готовы ли билеты для скачивания, нажмите «Обновить статус».</p>
@@ -376,7 +379,7 @@
 	{/if}
 	{#if checking || paying}<p role="status">{paying ? "Открываем оплату…" : "Проверяем состояние…"}</p>{/if}
 	{#if error}<p class="error" role="alert">{error}</p>{/if}
-	<PurchaseSupport paid={order?.paymentState === "paid" || paymentResult === "paid"} />
+	<PurchaseSupport paid={order?.refundState !== "full" && (order?.paymentState === "paid" || paymentResult === "paid")} />
 	<a href={resolve("/tickets")}>{session && !order ? "Продолжить оформление" : "К билетам"}</a>
 </section>
 

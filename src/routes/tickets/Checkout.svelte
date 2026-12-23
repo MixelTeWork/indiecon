@@ -55,6 +55,7 @@
 	let termsAccepted = $state(false);
 	let saved = $state<CheckoutSession | null>(null);
 	let previous = $state<ReservedCheckoutSession[]>([]);
+	let incompleteHistory = $state(false);
 	let now = $state(Date.now());
 	let nextItemId = 0;
 	let controller: AbortController | null = null;
@@ -76,18 +77,25 @@
 
 	$effect(() => watchReservationDeadline(saved?.order, (time) => (now = time)));
 
+	function readHistory() {
+		const history = archivedOrders(localStorage, config);
+		previous = history.orders.filter((entry) => entry.order.orderRef !== saved?.order?.orderRef);
+		incompleteHistory = history.incomplete;
+	}
+
 	function restoreCheckout(initial = false) {
 		try {
 			saved = readSession(localStorage, config);
-			previous = archivedOrders(localStorage, config).filter((entry) => entry.order.orderRef !== saved?.order?.orderRef);
+			readHistory();
+			storageError = "";
 			if (initial && saved && !saved.order) {
 				items = saved.intent.items.map((item) => ({ ...item }));
 				buyerEmail = saved.intent.buyerEmail;
 				confirmationEmail = saved.intent.buyerEmail;
 				promoCode = saved.intent.promoCode;
 			}
-		} catch {
-			storageError = new CheckoutStorageError().message;
+		} catch (err) {
+			storageError = err instanceof CheckoutStorageError ? err.message : new CheckoutStorageError().message;
 		}
 	}
 
@@ -193,7 +201,7 @@
 			const { quoteHash } = quote;
 			const intent = await updateCheckout(config, () => createSession(localStorage, config, cart(), quoteHash));
 			saved = intent;
-			previous = archivedOrders(localStorage, config);
+			readHistory();
 			await sendIntent(intent);
 		} catch (err) {
 			showError(err, "Не получили подтверждение заказа. Нажмите «Продолжить заказ», чтобы проверить эту попытку.");
@@ -240,7 +248,9 @@
 {#snippet orderSummary(order: OrderStatus, current = false)}
 	<strong>{money(order.total)}</strong>
 	<span>
-		{#if order.attentionCode || order.paymentState === "manual_review" || order.fulfillmentState === "manual_review"}
+		{#if order.refundState}
+			{order.refundState === "full" ? "Полный возврат" : "Частичный возврат"}
+		{:else if order.attentionCode || order.paymentState === "manual_review" || order.fulfillmentState === "manual_review"}
 			На проверке
 		{:else if order.paymentState === "paid"}
 			Оплачен
@@ -281,6 +291,9 @@
 				{#if actionError}<p class="error" role="alert">{actionError}</p>{/if}
 			{/if}
 		</div>
+	{/if}
+	{#if incompleteHistory}
+		<p class="page-width notice-line" role="status">Некоторые предыдущие заказы не удалось прочитать. Проверьте письма с билетами.</p>
 	{/if}
 	{#if previous.length}
 		<details class="page-width history notice-line ym-hide-content">
