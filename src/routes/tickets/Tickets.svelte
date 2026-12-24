@@ -11,7 +11,7 @@
 	} from "$lib/api/sales";
 	import { tick } from "svelte";
 	import Button from "$lib/components/button/Button.svelte";
-	import { ticketFeatures } from "$lib/content/festival";
+	import { ticketFeatures, type FeatureList } from "$lib/content/festival";
 
 	interface Props {
 		catalog: SaleCatalog;
@@ -35,12 +35,7 @@
 		}
 		return categories.map((types) => {
 			const first = ticketFeatures[types[0].typeId];
-			const common =
-				first &&
-				types.every(({ typeId }) => {
-					const list = ticketFeatures[typeId];
-					return list?.length === first.length && list.every((value, i) => value === first[i]);
-				});
+			const common = types.every(({ typeId }) => ticketFeatures[typeId] === first);
 			return { category: types[0].category, types, features: common ? first : undefined };
 		});
 	});
@@ -70,22 +65,15 @@
 	}
 </script>
 
-{#snippet description(features: readonly string[] | undefined)}
-	{#if features?.length}
-		<ul class="features">
-			{#each features as feature, index (index)}
-				{@const [description, ...details] = feature.split(" + ")}
-				<li>
-					{description}
-					{#if details.length}
-						<ul>
-							{#each details as detail, index (index)}<li>{detail}</li>{/each}
-						</ul>
-					{/if}
-				</li>
-			{/each}
-		</ul>
-	{/if}
+{#snippet description(list: FeatureList)}
+	<ul class="features">
+		{#each list.included ?? [] as feature (feature)}
+			<li>{feature}</li>
+		{/each}
+		{#each list.extra ?? [] as feature (feature)}
+			<li class="extra">{feature}</li>
+		{/each}
+	</ul>
 {/snippet}
 
 <section class="catalog-background" aria-label={catalog.event.name}>
@@ -94,18 +82,21 @@
 			<article class="borderedCard ticket" data-testid="sale-ticket-category">
 				<div class="details">
 					<h3>
-						<svg viewBox="0 0 13 13" aria-hidden="true">
-							<path d="M1 1h4v1h1v1h1V2h1V1h4v1h1v4h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v-1H5v-1H4V9H3V8H2V7H1V6H0V2h1Z" />
+						<svg viewBox="0 0 16 16" fill={features?.heart ?? "var(--color-red-light)"} shape-rendering="crispEdges" aria-hidden="true">
+							<path d="M2 0h2v1h2v1h1v2h2V2h1V1h2V0h2v1h1v1h1v8h-2v2h-2v2h-2v2H6v-2H4v-2H2v-2H0V2h1V1h1Z" />
 						</svg>
 						{ticketCaption(catalog.event, types[0]).title}
 					</h3>
-					{@render description(features)}
+					{#if features}
+						{@render description(features.benefits)}
+					{/if}
 				</div>
 				<div class="variants">
 					{#each types as type (type.typeId)}
 						{@const quantity = selected.find((row) => row.type.typeId === type.typeId)?.count ?? 0}
 						{@const available = type.status === "available"}
 						{@const caption = ticketCaption(catalog.event, type)}
+						{@const details = ticketFeatures[type.typeId]}
 						<div
 							class="variant"
 							class:unavailable={!available}
@@ -143,12 +134,21 @@
 								{/if}
 								{#if !available}<span class="status">{availabilityText[type.status]}</span>{/if}
 							</div>
-							{#if !features && ticketFeatures[type.typeId]}
-								<div class="type-description">{@render description(ticketFeatures[type.typeId])}</div>
+							{#if !features && details}
+								<div class="type-description">
+									{@render description(details.benefits)}
+									{#if details.gifts}{@render description(details.gifts)}{/if}
+								</div>
 							{/if}
 						</div>
 					{/each}
 				</div>
+				{#if features?.gifts}
+					<div class="gifts">
+						<h4>Сувениры</h4>
+						{@render description(features.gifts)}
+					</div>
+				{/if}
 			</article>
 		{:else}
 			<p>Билетов в продаже пока нет.</p>
@@ -191,7 +191,7 @@
 		--theme-button-outline-width: 0px;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(28rem, 55%);
-		gap: clamp(1rem, 3vw, 3rem);
+		gap: 1.25rem clamp(1rem, 3vw, 3rem);
 		padding: clamp(1rem, 2.4vw, 2.5rem);
 		background: var(--color-white);
 		color: var(--color-black);
@@ -211,7 +211,10 @@
 	h3 svg {
 		flex: none;
 		width: 1em;
-		fill: var(--color-red-light);
+		overflow: visible;
+		stroke: var(--color-blue);
+		stroke-width: 1.5;
+		paint-order: stroke fill;
 	}
 
 	.features {
@@ -222,13 +225,41 @@
 		font-weight: 600;
 	}
 
-	.features ul {
+	.features .extra {
 		list-style: "+ ";
-		list-style-position: inside;
+	}
+
+	.extra::marker {
+		font-weight: 800;
+		color: var(--color-blue-muted);
 	}
 
 	.features > li + li {
 		margin-top: 0.25em;
+	}
+
+	.gifts {
+		grid-column: 1 / -1;
+		border-top: 1px solid var(--color-blue-pale);
+		padding-top: 1rem;
+	}
+
+	.gifts h4 {
+		font-weight: 700;
+	}
+
+	.gifts .features {
+		max-width: none;
+		margin-top: 0.5rem;
+		padding: 0;
+		columns: clamp(8.25rem, 36vw, 14rem) 4;
+		font-size: 0.94em;
+		font-weight: 500;
+	}
+
+	.gifts li {
+		margin-inline-start: 1.15em;
+		break-inside: avoid;
 	}
 
 	.type-description {
@@ -281,6 +312,10 @@
 	.controls {
 		display: grid;
 		scroll-margin-block: var(--header-height) 6rem;
+	}
+
+	.controls :global(.button-face) {
+		padding-inline: 0.3em;
 	}
 
 	.counter {
@@ -410,10 +445,6 @@
 		.actions {
 			grid-column: 2;
 			grid-row: 1 / 3;
-		}
-
-		.actions :global(.button-face) {
-			padding-inline: 0.2em;
 		}
 
 		.bar {

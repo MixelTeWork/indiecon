@@ -43,7 +43,7 @@
 		<div>
 			<h2 id="applications-title" class="h2 pixel-outline">{applicationsOpen ? "Наборы открыты" : "Наборы на фестиваль"}</h2>
 			<div class="description">
-				<p>Хотите стать участником мероприятия, выступающим или волонтёром?</p>
+				<p>Хотите представить свои работы на маркете или поучаствовать в косплее?</p>
 				{#if applicationsOpen}<p>Тогда скорее подавайте заявки!</p>{/if}
 			</div>
 		</div>
