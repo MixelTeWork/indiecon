@@ -145,7 +145,7 @@
 				</div>
 				{#if features?.gifts}
 					<div class="gifts">
-						<h4>Сувениры</h4>
+						<h4>Мерч</h4>
 						{@render description(features.gifts)}
 					</div>
 				{/if}
@@ -211,10 +211,6 @@
 	h3 svg {
 		flex: none;
 		width: 1em;
-		overflow: visible;
-		stroke: var(--color-blue);
-		stroke-width: 1.5;
-		paint-order: stroke fill;
 	}
 
 	.features {

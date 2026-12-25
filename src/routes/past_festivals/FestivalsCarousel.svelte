@@ -88,15 +88,11 @@
 		</div>
 	</div>
 
-	<div class="controls page-width section-space review">
-		<CarouselArrow label="Предыдущий отзыв" onclick={() => selectEdition(selected - 1)} />
-		<figure aria-live="polite">
-			<p>Отзыв</p>
-			<blockquote>«{edition.review}»</blockquote>
-			<figcaption>{edition.name}</figcaption>
-		</figure>
-		<CarouselArrow label="Следующий отзыв" next onclick={() => selectEdition(selected + 1)} />
-	</div>
+	<figure class="page-width section-space" aria-live="polite">
+		<p>Отзыв</p>
+		<blockquote>«{edition.review}»</blockquote>
+		<figcaption>{edition.name}</figcaption>
+	</figure>
 </section>
 
 <style>
@@ -210,8 +206,7 @@
 	}
 
 	figure {
-		max-width: 56rem;
-		margin-inline: auto;
+		--page-width: 56rem;
 	}
 
 	blockquote {

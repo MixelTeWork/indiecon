@@ -14,32 +14,32 @@
 		<svg width="0" height="0" aria-hidden="true">
 			<defs>
 				<clipPath id="review-photo-edge" clipPathUnits="objectBoundingBox">
+					<path d="M0 0Q.5 .317 1 .045V1H0Z" />
+				</clipPath>
+				<clipPath id="review-photo-edge-mobile" clipPathUnits="objectBoundingBox">
 					<path d="M0 0C.3 .061 .68 .067 1 .012V1H0Z" />
 				</clipPath>
 			</defs>
 		</svg>
 		<img class="garland" src={garland} alt="" width="1800" height="600" loading="lazy" decoding="async" />
-		<picture>
-			<source media="(max-width: 700px)" srcset={reviewMobile} width="390" height="333" />
-			<img
-				class="portrait"
-				src={review}
-				alt="Участники фестиваля стоят в обнимку на сцене"
-				width="1800"
-				height="968"
-				loading="lazy"
-				decoding="async"
-			/>
-		</picture>
+		<img
+			class="portrait"
+			src={review}
+			srcset={`${reviewMobile} 540w, ${review} 1080w`}
+			alt="Участники фестиваля поднимают руки на сцене"
+			width="1080"
+			height="834"
+			loading="lazy"
+			decoding="async"
+		/>
 	</div>
 
-	<figure class="page-width section-space review">
-		<time datetime="2025-08-12">12.08.2025</time>
+	<figure class="review">
 		<div class="review-sprite sm-hide" aria-hidden="true">
 			<div class="dark-hide"><FestivalSprite name="susie-light" /></div>
 			<div class="light-hide"><FestivalSprite name="susie" /></div>
 		</div>
-		<figcaption>
+		<figcaption class="page-width">
 			<p>Отзыв:</p>
 			<blockquote>
 				«Лучший фест среди всех, что я посещал. Спасибо, что продолжаете торжество. Именно здесь каждый может продемонстрировать свою любовь
@@ -77,6 +77,10 @@
 
 	.portrait {
 		width: 100%;
+		aspect-ratio: 1800 / 968;
+		object-fit: cover;
+		object-position: top;
+		clip-path: url(#review-photo-edge);
 	}
 
 	.garland {
@@ -91,13 +95,9 @@
 
 	.review {
 		position: relative;
+		max-width: 120rem;
+		margin-inline: auto;
 		padding-block: clamp(2.5rem, 7vw, 8rem) clamp(2.5rem, 5.2vw, 6.25rem);
-	}
-
-	time {
-		display: block;
-		font-family: var(--display-font);
-		font-size: clamp(0.875rem, 1.5vw, 1.8rem);
 	}
 
 	.review-sprite {
@@ -116,12 +116,6 @@
 		--sprite-size: clamp(7rem, 12.19vw, 14.625rem);
 		--sprite-aspect: 136 / 216;
 		inset: auto auto max(-0.7rem, -0.57vw) 4.17%;
-	}
-
-	figcaption,
-	time {
-		width: min(100% - 2 * var(--page-gutter), var(--page-width));
-		margin-inline: auto;
 	}
 
 	blockquote {
@@ -155,14 +149,9 @@
 	}
 
 	@media (min-width: 901px) {
-		.review {
-			width: min(100%, 120rem);
-		}
-
-		time {
-			position: absolute;
-			inset: clamp(2rem, 3.3vw, 4rem) auto auto 5.26%;
-			width: auto;
+		figcaption {
+			/* Keep the review clear of the character as the desktop layout scales down. */
+			max-width: 63.33%;
 		}
 
 		figcaption > p {
@@ -174,16 +163,10 @@
 		}
 	}
 
-	@media (max-width: 900px) {
-		figcaption,
-		time {
-			width: 100%;
-		}
-	}
-
 	@media (max-width: 700px) {
 		.portrait {
-			clip-path: url(#review-photo-edge);
+			aspect-ratio: 390 / 333;
+			clip-path: url(#review-photo-edge-mobile);
 		}
 
 		.garland {
@@ -194,10 +177,6 @@
 
 		.review {
 			padding-block: 2rem 1.65rem;
-		}
-
-		time {
-			display: none;
 		}
 	}
 

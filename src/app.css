@@ -234,8 +234,16 @@ button {
 
 .pixel-outline {
 	color: var(--color-blue);
-	-webkit-text-stroke: 0.095em var(--color-white);
-	paint-order: stroke fill;
+	/* Some mobile browsers paint text strokes over the thin pixel glyphs. */
+	text-shadow:
+		0.05em 0 var(--color-white),
+		-0.05em 0 var(--color-white),
+		0 0.05em var(--color-white),
+		0 -0.05em var(--color-white),
+		0.04em 0.04em var(--color-white),
+		-0.04em 0.04em var(--color-white),
+		0.04em -0.04em var(--color-white),
+		-0.04em -0.04em var(--color-white);
 }
 
 .festival-feature {
